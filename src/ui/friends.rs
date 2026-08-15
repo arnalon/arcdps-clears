@@ -91,7 +91,7 @@ pub fn friends(
                     let wrap = ui.push_text_wrap_pos_with_pos(ui.current_font_size() * 25.0);
                     ui.text_wrapped(&tr.translate("friends-intro"));
                     ui.text("");
-                    wrap.pop(ui);
+                    wrap.end();
                 } else {
                     clears_table(ui, raids, &mut entries, &settings.friends_clears_style, settings.short_names, tr, || {
                         utils::centered_text(ui, &tr.translate("friends-no-data-available"));
@@ -145,9 +145,9 @@ pub fn friends(
                         .collect();
 
                     for friend in entries {
-                        if MenuItem::new(format!("{}##FriendsContextCheckbox", friend.account_name()))
+                        if MenuItem::new(format!("{}##FriendsContextCheckbox", friend.account_name()), ui)
                             .selected(friend.show_in_friends())
-                            .build(ui) {
+                            .build() {
                             *friend.show_in_friends_mut() = !friend.show_in_friends();
                         }
                     }
@@ -169,13 +169,13 @@ pub fn friends_window(
 ) {
     if ui_state.friends_window.shown && settings.friends.enabled {
         let mut shown = ui_state.friends_window.shown;
-        Window::new(&tr.translate("friends-window-title"))
+        Window::new(ui, &tr.translate("friends-window-title"))
             .always_auto_resize(true)
             .focus_on_appearing(false)
             .no_nav()
             .collapsible(false)
             .opened(&mut shown)
-            .build(ui, || {
+            .build(|| {
                 if settings.friends.list.friends().iter().any(|friend| data.friends.state_available(friend.account_name())) {
                     if let Some(_t) = ui.begin_table_with_flags("FriendsTable", 5, TableFlags::BORDERS) {
                         ui.table_setup_column("##updown");
@@ -265,7 +265,7 @@ pub fn friends_window(
                 } else {
                     let wrap = ui.push_text_wrap_pos_with_pos(ui.current_font_size() * 30.0);
                     ui.text_wrapped(&tr.translate("friends-friendlist-intro"));
-                    wrap.pop(ui);
+                    wrap.end();
                     ui.spacing();
                 }
 

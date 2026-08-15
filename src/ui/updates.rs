@@ -6,13 +6,13 @@ pub fn update_window(ui: &Ui, ui_state: &mut UiState, tr: &Translation) {
     if ui_state.update_window.shown {
         let release = &ui_state.update_window.release;
         let mut shown = ui_state.update_window.shown;
-        Window::new(&tr.translate("update-window-title"))
+        Window::new(ui, &tr.translate("update-window-title"))
             .always_auto_resize(true)
             .focus_on_appearing(false)
             .no_nav()
             .collapsible(false)
             .opened(&mut shown)
-            .build(ui, || {
+            .build(|| {
                 if let Some(release) = release {
                     ui.text(tr.translate("update-available"));
                     ui.separator();

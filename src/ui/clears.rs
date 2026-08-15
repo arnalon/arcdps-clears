@@ -85,9 +85,9 @@ pub fn my_clears(
                     .collect();
 
                 for (name, shown) in entries {
-                    if MenuItem::new(format!("{}##ClearsContextCheckbox", name))
+                    if MenuItem::new(format!("{}##ClearsContextCheckbox", name), ui)
                         .selected(*shown)
-                        .build(ui) {
+                        .build() {
                         *shown = !*shown;
                     }
                 }

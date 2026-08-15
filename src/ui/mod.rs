@@ -114,7 +114,7 @@ pub fn draw_ui(
 ) {
     if ui_state.main_window.shown {
         let mut shown = ui_state.main_window.shown;
-        Window::new(&tr.translate("window-title"))
+        Window::new(ui, &tr.translate("window-title"))
             .always_auto_resize(true)
             .focus_on_appearing(false)
             .no_nav()
@@ -122,7 +122,7 @@ pub fn draw_ui(
             .draw_background(settings.main_window_show_bg)
             .collapsible(false)
             .opened(&mut shown)
-            .build(ui, || {
+            .build(|| {
                 TabBar::new("main_tabs")
                     .build(ui, || {
                         TabItem::new(&tr.translate("clears-tab-title"))

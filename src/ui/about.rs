@@ -6,13 +6,13 @@ use crate::ui::utils;
 pub fn about_window(ui: &Ui, ui_state: &mut UiState, tr: &Translation) {
     if ui_state.about_window.shown {
         let mut shown = ui_state.about_window.shown;
-        Window::new(&tr.translate("about-window-title"))
+        Window::new(ui, &tr.translate("about-window-title"))
             .always_auto_resize(true)
             .focus_on_appearing(true)
             .no_nav()
             .collapsible(false)
             .opened(&mut shown)
-            .build(ui, || {
+            .build(|| {
                 about(ui, tr)
             });
 

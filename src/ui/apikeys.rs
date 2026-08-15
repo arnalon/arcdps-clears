@@ -21,14 +21,14 @@ pub fn api_keys_window(
 ) {
     if ui_state.api_key_window.shown {
         let mut shown = ui_state.api_key_window.shown;
-        Window::new(tr.translate("api-key-window-title"))
+        Window::new(ui, tr.translate("api-key-window-title"))
             .size([ui.current_font_size() * 40.0, ui.current_font_size() * 25.0], Condition::FirstUseEver)
             .resizable(true)
             .focus_on_appearing(false)
             .no_nav()
             .collapsible(false)
             .opened(&mut shown)
-            .build(ui, || {
+            .build(|| {
                 // We copy this here as we will be doing borrows later on and settings won't be
                 // available when this value is needed.
                 let friends_enabled = settings.friends.enabled;
@@ -41,15 +41,15 @@ pub fn api_keys_window(
                 let left_pane_width = max_name_width.max(ui.current_font_size() * 10.0);
 
                 if let _t = ui.begin_group() {
-                    ChildWindow::new("ApiLeftPane")
+                    ChildWindow::new(ui, "ApiLeftPane")
                         // The -frame_height is to make space for buttons at the bottom.
                         .size([left_pane_width, -ui.frame_height_with_spacing()])
-                        .build(ui, || {
+                        .build(|| {
                             for api_key in settings.api_keys.iter() {
                                 let name = get_api_key_name(api_key, tr);
-                                if Selectable::new(format!("{}##{}", name, api_key.id().to_string()))
+                                if Selectable::new(format!("{}##{}", name, api_key.id().to_string()), ui)
                                     .selected(ui_state.api_key_window.is_key_selected(api_key))
-                                    .build(ui) {
+                                    .build() {
                                     ui_state.api_key_window.selected_key = SelectedApiKey::Id(*api_key.id());
                                 }
                             }
@@ -62,10 +62,10 @@ pub fn api_keys_window(
                 }
                 ui.same_line();
                 if let _t = ui.begin_group() {
-                    ChildWindow::new("ApiRightPane")
+                    ChildWindow::new(ui, "ApiRightPane")
                         // The -frame_height is to make space for buttons at the bottom.
                         .size([0.0, -ui.frame_height_with_spacing()])
-                        .build(ui, || {
+                        .build(|| {
                             let selected_key = match ui_state.api_key_window.selected_key {
                                 SelectedApiKey::None => None,
                                 SelectedApiKey::Id(id) => settings.get_key_mut(&id)
@@ -370,7 +370,7 @@ pub fn api_keys_window(
                                                                 .hint("Account Name.1234") // TODO: Test ingame to see if it's visible, might need a tooltip
                                                                 .enter_returns_true(true)
                                                                 .build();
-                                                            width.pop(ui);
+                                                            width.end();
                                                             padding.pop();
 
                                                             ui.table_next_column();
@@ -404,9 +404,9 @@ pub fn api_keys_window(
                         if ui.button(&tr.translate("api-key-remove-key-button")) {
                             ui.open_popup(&popup_label);
                         }
-                        PopupModal::new(&popup_label)
+                        PopupModal::new(ui, &popup_label)
                             .save_settings(false)
-                            .build(ui, || {
+                            .build(|| {
                                 ui.text(tr.translate("api-key-remove-modal-warning"));
                                 ui.separator();
                                 if let Some(_t) = ui.begin_table_with_flags("DeleteConfirmationPopupTable", 2, TableFlags::SIZING_STRETCH_SAME) {

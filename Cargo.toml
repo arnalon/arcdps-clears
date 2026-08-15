@@ -26,4 +26,6 @@ version = "0.4.14"
 features = ["max_level_info", "release_max_level_info"]
 
 [dependencies.arcdps]
-git = "https://github.com/gw2scratch/arcdps_bindings.git"
+# Fork carrying the Dear ImGui 1.92.7 bindings arcdps has required since 20260507.
+#git = "https://github.com/gw2scratch/arcdps_bindings.git"
+path = "../arcdps_bindings/core"

@@ -20,7 +20,7 @@ pub fn help_marker<T: AsRef<str>>(ui: &Ui, text: T) {
         ui.tooltip(|| {
             let wrap = ui.push_text_wrap_pos_with_pos(ui.current_font_size() * 35.0);
             ui.text(text);
-            wrap.pop(ui);
+            wrap.end();
         });
     }
 }
@@ -40,7 +40,7 @@ pub fn warning_marker<T: AsRef<str>>(ui: &Ui, text: T) {
         ui.tooltip(|| {
             let wrap = ui.push_text_wrap_pos_with_pos(ui.current_font_size() * 35.0);
             ui.text(text);
-            wrap.pop(ui);
+            wrap.end();
         });
     }
 }
@@ -92,7 +92,7 @@ pub fn keybind_input<T: AsRef<str> + Display + Copy>(ui: &Ui, label: T, keybind:
             *keybind = None;
         }
     }
-    width_token.pop(ui);
+    width_token.end();
 
     let original_style = ui.clone_style();
     if let _spacing = ui.push_style_var(StyleVar::ItemSpacing([1.0, original_style.item_spacing[1]])) {

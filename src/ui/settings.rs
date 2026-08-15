@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use arcdps::imgui::{CollapsingHeader, ColorEdit, ColorEditFlags, PopupModal, Slider, TableFlags, Ui};
+use arcdps::imgui::{CollapsingHeader, ColorEdit4, ColorEditFlags, PopupModal, Slider, TableFlags, Ui};
 
 use crate::urls;
 use crate::settings::{AccountHeaderStyle, ClearsStyle, ClearsTableStyle, Settings};
@@ -33,9 +33,9 @@ pub fn settings(
         ui.same_line();
         utils::help_marker(ui, tr.translate("setting-close-window-with-escape-description"));
 
-        Slider::new(tr.translate("setting-clear-check-interval"), 1, 10)
+        Slider::new(ui, tr.translate("setting-clear-check-interval"), 1, 10)
             .display_format(tr.translate("setting-clear-check-interval-format"))
-            .build(ui, &mut settings.clears_check_interval_minutes);
+            .build(&mut settings.clears_check_interval_minutes);
         ui.same_line();
         utils::help_marker(ui, tr.translate("setting-clear-check-interval-description"));
     }
@@ -189,9 +189,9 @@ pub fn common_style_section(ui: &Ui, settings: &mut Settings, tr: &Translation) 
     if ui.button(&tr.translate("setting-reset-style-button")) {
         ui.open_popup(&reset_modal_label);
     }
-    PopupModal::new(&reset_modal_label)
+    PopupModal::new(ui, &reset_modal_label)
         .save_settings(false)
-        .build(ui, || {
+        .build(|| {
             ui.text(tr.translate("setting-reset-style-modal-question"));
             ui.separator();
             if let Some(_t) = ui.begin_table_with_flags("ResetConfirmationPopupTable", 2, TableFlags::SIZING_STRETCH_SAME) {
@@ -286,18 +286,18 @@ pub fn style_section(ui: &Ui, imgui_id_label: &str, style: &mut ClearsStyle, tr:
     }
 
     /* Colors */
-    ColorEdit::new(format!("{}##{}", tr.translate("setting-finished-clear-color"), imgui_id_label),
+    ColorEdit4::new(ui, format!("{}##{}", tr.translate("setting-finished-clear-color"), imgui_id_label),
                    &mut style.finished_clear_color)
         .flags(ColorEditFlags::NO_INPUTS | ColorEditFlags::ALPHA_PREVIEW_HALF | ColorEditFlags::ALPHA_BAR)
-        .build(ui);
+        .build();
     ui.same_line();
     ui.align_text_to_frame_padding();
     utils::help_marker(ui, tr.translate("setting-finished-clear-color-description"));
 
-    ColorEdit::new(format!("{}##{}", tr.translate("setting-unfinished-clear-color"), imgui_id_label),
+    ColorEdit4::new(ui, format!("{}##{}", tr.translate("setting-unfinished-clear-color"), imgui_id_label),
                    &mut style.unfinished_clear_color)
         .flags(ColorEditFlags::NO_INPUTS | ColorEditFlags::ALPHA_PREVIEW_HALF | ColorEditFlags::ALPHA_BAR)
-        .build(ui);
+        .build();
     ui.same_line();
     ui.align_text_to_frame_padding();
     utils::help_marker(ui, tr.translate("setting-unfinished-clear-color-description"));
