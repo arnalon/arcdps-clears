@@ -71,8 +71,11 @@ pub fn start_workers(
             let enabled = settings_mutex.lock().unwrap().as_ref().unwrap().friends.enabled;
 
             if enabled {
-                if data_mutex.lock().unwrap().friends.api_state().is_none() {
-                    send_job(ApiJob::UpdateFriendState);
+                {
+                    let friends = &data_mutex.lock().unwrap().friends;
+                    if friends.api_state().is_none() && friends.may_request_state() {
+                        send_job(ApiJob::UpdateFriendState);
+                    }
                 }
 
                 if let Some(state) = data_mutex.lock().unwrap().friends.api_state() {
@@ -184,17 +187,27 @@ pub fn start_workers(
                                         }
                                     }
 
-                                    data_mutex.lock().unwrap().friends.set_api_state(Some(state));
+                                    let mut data = data_mutex.lock().unwrap();
+                                    data.friends.record_state_success();
+                                    data.friends.set_api_state(Some(state));
                                 }
-                                Err(FriendsApiError::UnknownError) => {
-                                    // TODO: Better logging
-                                    warn!("Friends - failed to get state - unknown error.")
-                                }
-                                Err(FriendsApiError::JsonDeserializationFailed(_)) => {
-                                    warn!("Friends - failed to get state - json deserialization failed.")
-                                }
-                                Err(FriendsApiError::UreqError(e)) => {
-                                    warn!("Friends - failed to get state: {}", e)
+                                Err(err) => {
+                                    let should_log = data_mutex.lock().unwrap()
+                                        .friends.record_state_failure();
+                                    if should_log {
+                                        match err {
+                                            // TODO: Better logging
+                                            FriendsApiError::UnknownError => {
+                                                warn!("Friends - failed to get state - unknown error.")
+                                            }
+                                            FriendsApiError::JsonDeserializationFailed(_) => {
+                                                warn!("Friends - failed to get state - json deserialization failed.")
+                                            }
+                                            FriendsApiError::UreqError(e) => {
+                                                warn!("Friends - failed to get state: {}", e)
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -287,7 +300,9 @@ pub fn start_workers(
                         if let Some(key) = key {
                             match friends_api.share(metadata, &key, friend_account_name) {
                                 Ok(state) => {
-                                    data_mutex.lock().unwrap().friends.set_api_state(Some(state));
+                                    let mut data = data_mutex.lock().unwrap();
+                                    data.friends.record_state_success();
+                                    data.friends.set_api_state(Some(state));
                                 }
                                 // TODO: deduplicate this logging
                                 Err(FriendsApiError::UnknownError) => {
@@ -311,7 +326,9 @@ pub fn start_workers(
                         if let Some(key) = key {
                             match friends_api.unshare(metadata, &key, friend_account_name) {
                                 Ok(state) => {
-                                    data_mutex.lock().unwrap().friends.set_api_state(Some(state));
+                                    let mut data = data_mutex.lock().unwrap();
+                                    data.friends.record_state_success();
+                                    data.friends.set_api_state(Some(state));
                                 }
                                 // TODO: deduplicate this logging
                                 Err(FriendsApiError::UnknownError) => {
@@ -335,7 +352,9 @@ pub fn start_workers(
                         if let Some(key) = key {
                             match friends_api.set_public(metadata, &key, public, disabled) {
                                 Ok(state) => {
-                                    data_mutex.lock().unwrap().friends.set_api_state(Some(state));
+                                    let mut data = data_mutex.lock().unwrap();
+                                    data.friends.record_state_success();
+                                    data.friends.set_api_state(Some(state));
                                 }
                                 // TODO: deduplicate this logging
                                 Err(FriendsApiError::UnknownError) => {
@@ -358,7 +377,9 @@ pub fn start_workers(
                         for key in &metadata.api_keys {
                             match friends_api.set_public(metadata.clone(), key, public, false) {
                                 Ok(state) => {
-                                    data_mutex.lock().unwrap().friends.set_api_state(Some(state));
+                                    let mut data = data_mutex.lock().unwrap();
+                                    data.friends.record_state_success();
+                                    data.friends.set_api_state(Some(state));
                                 }
                                 // TODO: deduplicate this logging
                                 Err(FriendsApiError::UnknownError) => {

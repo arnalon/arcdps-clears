@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 use std::fmt::Write;
 
 use chrono::{DateTime, Utc};
@@ -148,11 +149,47 @@ pub struct FriendData {
     api_state: Option<State>,
     subtokens_by_account: HashMap<String, String>,
     clears_by_account: HashMap<String, RaidClearState>,
+    /// Consecutive failures to fetch the friend state.
+    state_failures: u32,
+    /// Earliest time the friend state may be requested again.
+    ///
+    /// The friends backend can be down or gone for good -- as of 2026 the official one serves a
+    /// certificate for an unrelated host -- so failures back off instead of retrying every
+    /// refresh and filling the log.
+    next_state_attempt: Option<Instant>,
 }
 
 impl FriendData {
     pub fn new() -> Self {
-        FriendData { api_state: None, clears_by_account: HashMap::new(), subtokens_by_account: HashMap::new() }
+        FriendData {
+            api_state: None,
+            clears_by_account: HashMap::new(),
+            subtokens_by_account: HashMap::new(),
+            state_failures: 0,
+            next_state_attempt: None,
+        }
+    }
+    /// Whether a friend state request may be made now.
+    pub fn may_request_state(&self) -> bool {
+        self.next_state_attempt.map(|next| Instant::now() >= next).unwrap_or(true)
+    }
+    /// Records a failed state request and schedules the next attempt.
+    ///
+    /// Returns `true` if this failure should be logged; repeated failures at the same backoff
+    /// level are silent to keep them out of the arcdps log.
+    pub fn record_state_failure(&mut self) -> bool {
+        self.state_failures += 1;
+        // 10s, 20s, 40s ... capped at 30 minutes.
+        let exponent = (self.state_failures - 1).min(8);
+        let delay = Duration::from_secs(10 << exponent).min(Duration::from_secs(30 * 60));
+        self.next_state_attempt = Some(Instant::now() + delay);
+        // Log the first few, then only every 10th attempt.
+        self.state_failures <= 3 || self.state_failures % 10 == 0
+    }
+    /// Clears the failure backoff after a successful state request.
+    pub fn record_state_success(&mut self) {
+        self.state_failures = 0;
+        self.next_state_attempt = None;
     }
     pub fn api_state(&self) -> Option<&State> {
         self.api_state.as_ref()
