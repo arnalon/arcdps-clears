@@ -1,6 +1,22 @@
 # arcdps clears changelog
 This is the full changelog of **arcdps clears**.
 
+## arcdps clears 1.1
+Compatibility release: rebuilt for the Dear ImGui update that arcdps shipped on 2026-05-07.
+
+#### Fixes
+- The addon's windows are drawn again on arcdps builds from 2026-05-07 onwards. arcdps moved
+  from Dear ImGui 1.80 to 1.92.7 and ignores the UI callbacks of any addon that reports a
+  different imgui version, so 1.0 loaded but drew nothing (`imgui version mismatch: 18000 !=
+  19270` in `arcdps.log`).
+
+#### Internal
+- Rebuilt against Dear ImGui 1.92.7 (release branch, stock `imconfig.h`) through a fork of
+  imgui-rs `main`, and a fork of the arcdps bindings that reports the imgui version it was
+  compiled with instead of a hardcoded one.
+- The addon now refuses to touch arcdps's imgui context at all when the versions disagree,
+  rather than driving a context with a different memory layout.
+
 ## arcdps clears 1.0
 The **Friends** update is finally here.
 
