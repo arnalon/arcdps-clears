@@ -26,6 +26,8 @@ version = "0.4.14"
 features = ["max_level_info", "release_max_level_info"]
 
 [dependencies.arcdps]
-# Fork carrying the Dear ImGui 1.92.7 bindings arcdps has required since 20260507.
-#git = "https://github.com/gw2scratch/arcdps_bindings.git"
-path = "../arcdps_bindings/core"
+# Zerthox's maintained bindings (MIT), forked to build against Dear ImGui 1.92.7.
+# Replaces gw2scratch/arcdps_bindings, unmaintained since 2021 and unlicensed.
+#git = "https://github.com/zerthox/arcdps-rs"
+path = "../arcdps-rs/arcdps"
+features = ["log"]

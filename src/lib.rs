@@ -1,4 +1,3 @@
-use arcdps::arcdps_export;
 use arcdps::imgui;
 use std::sync::Mutex;
 use lazy_static::lazy_static;
@@ -27,16 +26,16 @@ mod urls;
 const SETTINGS_FILENAME: &str = "addons/arcdps/settings_clears.json";
 const TRANSLATION_FILENAME: &str = "addons/arcdps/arcdps_lang_clears.json";
 
-arcdps_export! {
+arcdps::export! {
     name: "Clears",
     sig: 0xC1EA55u32,
+    init,
+    release,
+    imgui,
+    options_end,
     options_windows: options,
-    options_end: options_end,
-    imgui: imgui,
-    init: init,
-    release: release,
-    wnd_filter: wnd_filter,
-    wnd_nofilter: wnd_nofilter,
+    wnd_filter,
+    wnd_nofilter,
 }
 
 // This entire thing is probably overcomplicated.
@@ -60,7 +59,7 @@ impl Data {
     }
 }
 
-fn init() {
+fn init() -> Result<(), Option<String>> {
     std::thread::spawn(move || {
         // If this fails in any way, the default translation is kept.
         if let Ok(translation) = Translation::load_from_file(TRANSLATION_FILENAME) {
@@ -89,6 +88,8 @@ fn init() {
             FriendsApiClient::new(friends_api_url),
         ));
     }));
+
+    Ok(())
 }
 
 fn release() {
