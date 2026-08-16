@@ -1,4 +1,54 @@
-[![Build and test](https://img.shields.io/github/actions/workflow/status/gw2scratch/arcdps-clears/build-and-test.yml?logo=github)](https://github.com/gw2scratch/arcdps-clears/actions/workflows/build-and-test.yml)
+# arcdps clears — continued
+
+**This is a modified copy of someone else's work.**
+
+The addon is [**gw2scratch/arcdps-clears**](https://github.com/gw2scratch/arcdps-clears) by
+[Sejsel / GW2 Scratch](https://github.com/gw2scratch). All design and essentially all of the code
+is theirs. This repository is an unofficial fork that exists for one reason: to rebuild it against
+the Dear ImGui version current arcdps requires. It is **not affiliated with or endorsed by the
+original authors**.
+
+Original project: https://github.com/gw2scratch/arcdps-clears
+Original license: MIT, Copyright (c) 2021 GW2 Scratch — retained unchanged in [LICENSE](LICENSE).
+
+If upstream ever resumes, use theirs instead of this.
+
+## Why this fork exists
+
+On **2026-05-07** arcdps updated its bundled Dear ImGui from 1.80 to 1.92.7. arcdps ignores the UI
+callbacks of any addon reporting a different ImGui version, so the original 1.0.0 still loads but
+never draws its window:
+
+```
+warning: ignoring ui callbacks for "arcdps_clears.dll", imgui version mismatch: 18000 != 19270
+```
+
+Upstream has had no commits since January 2023. **Prebuilt DLL: [Releases](../../releases)** — no
+need to build anything.
+
+## What was changed
+
+- Rebuilt against Dear ImGui 1.92.7 (via forks of [imgui-rs](https://github.com/arnalon/imgui-rs)
+  and [Zerthox/arcdps-rs](https://github.com/arnalon/arcdps-rs)); the UI code was migrated to the
+  current imgui-rs API.
+- Reports the ImGui version it was actually compiled with, instead of a hardcoded one.
+- Friend-state requests back off when the backend is unreachable, instead of retrying every 10
+  seconds forever.
+- No features were added or removed.
+
+## What does not work
+
+- **The Friends feature.** It needs `clears.gw2scratch.com`, which now serves a certificate for an
+  unrelated host, so every request fails. This fork cannot fix that without a replacement backend.
+- **The built-in update checker**, which points at the original release feed and will never offer
+  anything newer than 1.0.0. Watch this repository for releases instead.
+
+---
+
+*Everything below this line is the original README. Only the CI badge has been
+repointed at this fork; the text is untouched.*
+
+[![Build and test](https://img.shields.io/github/actions/workflow/status/arnalon/arcdps-clears-continued/build-and-test.yml?logo=github)](https://github.com/arnalon/arcdps-clears-continued/actions/workflows/build-and-test.yml)
 [![Website](https://img.shields.io/website?down_message=gw2scratch.com&up_message=gw2scratch.com&url=https%3A%2F%2Fgw2scratch.com)](https://gw2scratch.com/tools/arcdps-clears)
 [![Discord](https://img.shields.io/discord/543804828808249374?label=discord&logo=discord&logoColor=white&)](https://discord.gg/rNXRS6ZkYe)
 
