@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - name: Build
       run: cargo build --verbose --release
     - name: Run tests
@@ -18,7 +18,7 @@ jobs:
       run: |
           mv target/release/clears.dll target/release/arcdps_clears.dll
     - name: Release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v2
       with:
         draft: true
         files: target/release/arcdps_clears.dll
