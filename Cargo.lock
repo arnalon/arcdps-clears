@@ -14,6 +14,7 @@ dependencies = [
 [[package]]
 name = "arcdps"
 version = "0.24.0"
+source = "git+https://github.com/arnalon/arcdps-rs?branch=imgui-1.92.7#d05b340ed8cc45b4c103b4f0531baf2269f30181"
 dependencies = [
  "arcdps_codegen",
  "bitflags 2.13.1",
@@ -28,6 +29,7 @@ dependencies = [
 [[package]]
 name = "arcdps_codegen"
 version = "0.13.0"
+source = "git+https://github.com/arnalon/arcdps-rs?branch=imgui-1.92.7#d05b340ed8cc45b4c103b4f0531baf2269f30181"
 dependencies = [
  "cfg-if",
  "paste",
@@ -168,6 +170,7 @@ checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
 [[package]]
 name = "evtc"
 version = "0.17.0"
+source = "git+https://github.com/arnalon/arcdps-rs?branch=imgui-1.92.7#d05b340ed8cc45b4c103b4f0531baf2269f30181"
 dependencies = [
  "bitflags 2.13.1",
  "memoffset",
@@ -280,6 +283,7 @@ dependencies = [
 [[package]]
 name = "imgui"
 version = "0.12.0"
+source = "git+https://github.com/arnalon/imgui-rs?branch=arcdps-1.92.7#500ef97db05916b6f883b28516cc44de5822e687"
 dependencies = [
  "bitflags 1.3.2",
  "cfg-if",
@@ -291,6 +295,7 @@ dependencies = [
 [[package]]
 name = "imgui-sys"
 version = "0.12.0"
+source = "git+https://github.com/arnalon/imgui-rs?branch=arcdps-1.92.7#500ef97db05916b6f883b28516cc44de5822e687"
 dependencies = [
  "cc",
  "cfg-if",
@@ -753,6 +758,7 @@ dependencies = [
 [[package]]
 name = "unofficial_extras"
 version = "0.1.0"
+source = "git+https://github.com/arnalon/arcdps-rs?branch=imgui-1.92.7#d05b340ed8cc45b4c103b4f0531baf2269f30181"
 dependencies = [
  "bitflags 2.13.1",
  "chrono",
